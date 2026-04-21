@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shelby Faucet — Shelbynet Testnet</title>
+  <meta name="description" content="Claim free ShelbyUSD and APT tokens on Shelbynet testnet for development and testing.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a14;
+      --bg-secondary: #12121f;
+      --bg-card: rgba(18, 18, 35, 0.7);
+      --bg-card-hover: rgba(24, 24, 48, 0.85);
+      --border-subtle: rgba(139, 92, 246, 0.15);
+      --border-glow: rgba(139, 92, 246, 0.4);
+      --accent-primary: #8b5cf6;
+      --accent-secondary: #a78bfa;
+      --accent-tertiary: #c4b5fd;
+      --accent-green: #34d399;
+      --accent-green-dim: rgba(52, 211, 153, 0.15);
+      --accent-blue: #60a5fa;
+      --accent-blue-dim: rgba(96, 165, 250, 0.15);
+      --accent-red: #f87171;
+      --accent-red-dim: rgba(248, 113, 113, 0.15);
+      --accent-amber: #fbbf24;
+      --text-primary: #f1f0f5;
+      --text-secondary: #a1a0b3;
+      --text-muted: #6b6a7d;
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.06);
+      --shadow-glow: 0 0 60px rgba(139, 92, 246, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* =================== ANIMATED BACKGROUND =================== */
+    .bg-canvas {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4;
+      animation: orbFloat 20s ease-in-out infinite;
+    }
+    .bg-orb:nth-child(1) {
+      width: 500px; height: 500px; top: -100px; left: -100px;
+      background: radial-gradient(circle, rgba(139,92,246,0.3), transparent);
+      animation-duration: 25s;
+    }
+    .bg-orb:nth-child(2) {
+      width: 400px; height: 400px; bottom: -50px; right: -100px;
+      background: radial-gradient(circle, rgba(96,165,250,0.25), transparent);
+      animation-duration: 30s; animation-delay: -5s;
+    }
+    .bg-orb:nth-child(3) {
+      width: 300px; height: 300px; top: 40%; left: 50%;
+      background: radial-gradient(circle, rgba(52,211,153,0.15), transparent);
+      animation-duration: 22s; animation-delay: -10s;
+    }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(139,92,246,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139,92,246,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 70% 50% at 50% 50%, black, transparent);
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -40px) scale(1.05); }
+      50% { transform: translate(-20px, 30px) scale(0.95); }
+      75% { transform: translate(40px, 20px) scale(1.02); }
+    }
+
+    /* =================== MAIN LAYOUT =================== */
+    .app-wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* =================== HEADER / BRANDING =================== */
+    .header {
+      text-align: center; margin-bottom: 40px;
+      animation: fadeUp 0.7s ease-out;
+    }
+    .brand-logo {
+      display: inline-flex; align-items: center; gap: 12px; margin-bottom: 16px;
+    }
+    .logo-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-blue));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; font-weight: 800; color: white;
+      box-shadow: 0 0 30px rgba(139,92,246,0.3);
+      position: relative; overflow: hidden;
+    }
+    .logo-icon::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.2));
+    }
+    .brand-name {
+      font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-tagline {
+      font-size: 15px; color: var(--text-secondary); font-weight: 400;
+    }
+    .header-tagline span {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-green-dim); color: var(--accent-green);
+      padding: 3px 10px; border-radius: 20px; font-size: 12px;
+      font-weight: 600; margin-left: 8px; vertical-align: middle;
+    }
+    .header-tagline span::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* =================== MAIN CARD =================== */
+    .faucet-card {
+      width: 100%; max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 32px;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-glow);
+      animation: fadeUp 0.7s ease-out 0.1s both;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .faucet-card:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 80px rgba(139,92,246,0.2);
+    }
+
+    .card-title {
+      font-size: 18px; font-weight: 700; margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 13px; color: var(--text-muted); margin-bottom: 28px;
+    }
+
+    /* =================== ASSET TOGGLE =================== */
+    .asset-toggle-group {
+      margin-bottom: 24px;
+    }
+    .asset-toggle-label {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;
+      display: block;
+    }
+    .asset-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .asset-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; padding: 16px 12px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); cursor: pointer;
+      transition: all 0.25s ease; color: var(--text-secondary);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+    }
+    .asset-btn:hover {
+      background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.2);
+      color: var(--text-primary);
+    }
+    .asset-btn.active {
+      background: rgba(139,92,246,0.12); border-color: var(--accent-primary);
+      color: var(--text-primary);
+      box-shadow: 0 0 20px rgba(139,92,246,0.15), inset 0 0 20px rgba(139,92,246,0.05);
+    }
+    .asset-icon {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700;
+    }
+    .asset-btn[data-asset="shelbyusd"] .asset-icon {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: white;
+    }
+    .asset-btn[data-asset="apt"] .asset-icon {
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      color: white;
+    }
+    .asset-desc {
+      font-size: 11px; color: var(--text-muted); font-weight: 400;
+    }
+
+    /* =================== INPUT =================== */
+    .input-group {
+      margin-bottom: 24px;
+    }
+    .input-label {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;
+      display: block;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-wrapper input {
+      width: 100%; padding: 14px 50px 14px 16px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm); color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+      outline: none; transition: all 0.25s ease;
+    }
+    .input-wrapper input::placeholder {
+      color: var(--text-muted); font-family: 'Inter', sans-serif;
+    }
+    .input-wrapper input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+    }
+    .input-wrapper input.error {
+      border-color: var(--accent-red);
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.15);
+    }
+    .input-wrapper input.valid {
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(52,211,153,0.15);
+    }
+    .paste-btn {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      padding: 6px 12px; background: rgba(139,92,246,0.15);
+      border: none; border-radius: var(--radius-xs); cursor: pointer;
+      color: var(--accent-secondary); font-size: 12px; font-weight: 600;
+      font-family: inherit; transition: all 0.2s ease;
+    }
+    .paste-btn:hover { background: rgba(139,92,246,0.25); }
+    .input-hint {
+      font-size: 11px; color: var(--text-muted); margin-top: 8px;
+      min-height: 16px; transition: color 0.2s;
+    }
+    .input-hint.error { color: var(--accent-red); }
+    .input-hint.valid { color: var(--accent-green); }
+
+    /* =================== CLAIM BUTTON =================== */
+    .claim-btn {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--accent-primary), #7c3aed);
+      border: none; border-radius: var(--radius-sm);
+      color: white; font-family: inherit; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+      letter-spacing: 0.3px;
+    }
+    .claim-btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .claim-btn:hover:not(:disabled)::before { opacity: 1; }
+    .claim-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(139,92,246,0.4);
+    }
+    .claim-btn:active:not(:disabled) { transform: translateY(0); }
+    .claim-btn:disabled {
+      opacity: 0.5; cursor: not-allowed;
+    }
+    .claim-btn .btn-content {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .claim-btn .spinner {
+      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.6s linear infinite; display: none;
+    }
+    .claim-btn.loading .spinner { display: block; }
+    .claim-btn.loading .btn-text { display: none; }
+    .claim-btn.loading .btn-loading-text { display: inline; }
+    .btn-loading-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =================== RESULT TOAST =================== */
+    .result-area {
+      margin-top: 20px; overflow: hidden;
+      max-height: 0; opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+    .result-area.show { max-height: 300px; opacity: 1; }
+    .result-box {
+      padding: 16px; border-radius: var(--radius-sm);
+      font-size: 13px; line-height: 1.6;
+    }
+    .result-box.success {
+      background: var(--accent-green-dim);
+      border: 1px solid rgba(52,211,153,0.3);
+      color: var(--accent-green);
+    }
+    .result-box.error {
+      background: var(--accent-red-dim);
+      border: 1px solid rgba(248,113,113,0.3);
+      color: var(--accent-red);
+    }
+    .result-box .result-title {
+      font-weight: 700; font-size: 14px; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .result-box a {
+      color: inherit; text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .result-box a:hover { opacity: 0.8; }
+
+    /* =================== INFO SECTION =================== */
+    .info-cards {
+      width: 100%; max-width: 480px; margin-top: 24px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      animation: fadeUp 0.7s ease-out 0.2s both;
+    }
+    .info-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px; backdrop-filter: blur(10px);
+      transition: border-color 0.3s;
+    }
+    .info-chip:hover { border-color: var(--border-subtle); }
+    .info-chip-label {
+      font-size: 10px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+    }
+    .info-chip-value {
+      font-size: 14px; font-weight: 700; color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* =================== HISTORY =================== */
+    .history-section {
+      width: 100%; max-width: 480px; margin-top: 24px;
+      animation: fadeUp 0.7s ease-out 0.3s both;
+    }
+    .history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .history-title {
+      font-size: 14px; font-weight: 700; color: var(--text-secondary);
+    }
+    .history-clear {
+      font-size: 11px; color: var(--text-muted); cursor: pointer;
+      background: none; border: none; font-family: inherit;
+      transition: color 0.2s;
+    }
+    .history-clear:hover { color: var(--accent-red); }
+    .history-list {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .history-item {
+      background: var(--bg-card); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xs); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; transition: border-color 0.2s;
+    }
+    .history-item:hover { border-color: var(--border-subtle); }
+    .history-item-left {
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .history-addr {
+      font-family: 'JetBrains Mono', monospace; color: var(--text-primary);
+      font-weight: 500;
+    }
+    .history-time {
+      color: var(--text-muted); font-size: 10px;
+    }
+    .history-asset-tag {
+      padding: 3px 8px; border-radius: 4px; font-size: 10px;
+      font-weight: 700; text-transform: uppercase;
+    }
+    .history-asset-tag.shelbyusd {
+      background: rgba(139,92,246,0.15); color: var(--accent-secondary);
+    }
+    .history-asset-tag.apt {
+      background: rgba(96,165,250,0.15); color: var(--accent-blue);
+    }
+    .history-empty {
+      text-align: center; padding: 24px; color: var(--text-muted);
+      font-size: 13px; background: var(--bg-card);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-xs);
+    }
+
+    /* =================== FOOTER =================== */
+    .footer {
+      margin-top: 40px; text-align: center;
+      animation: fadeUp 0.7s ease-out 0.4s both;
+    }
+    .footer-links {
+      display: flex; align-items: center; justify-content: center; gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-link {
+      color: var(--text-muted); text-decoration: none; font-size: 12px;
+      font-weight: 500; transition: color 0.2s;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .footer-link:hover { color: var(--accent-secondary); }
+    .footer-copy {
+      margin-top: 16px; font-size: 11px; color: var(--text-muted);
+    }
+
+    /* =================== CONFETTI CANVAS =================== */
+    #confetti-canvas {
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+    }
+
+    /* =================== ANIMATIONS =================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    /* =================== RESPONSIVE =================== */
+    @media (max-width: 540px) {
+      .app-wrapper { padding: 24px 16px; }
+      .faucet-card { padding: 24px 20px; }
+      .brand-name { font-size: 22px; }
+      .logo-icon { width: 40px; height: 40px; font-size: 18px; }
+      .info-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated Background -->
+  <div class="bg-canvas">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-grid"></div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand-logo">
+        <div class="logo-icon">S</div>
+        <div class="brand-name">Shelby Faucet</div>
+      </div>
+      <p class="header-tagline">
+        Claim testnet tokens for development
+        <span>Shelbynet Live</span>
+      </p>
+    </header>
+
+    <!-- Main Faucet Card -->
+    <main class="faucet-card">
+      <h1 class="card-title">Request Tokens</h1>
+      <p class="card-subtitle">Get free ShelbyUSD or APT to start building on Shelbynet</p>
+
+      <!-- Asset Toggle -->
+      <div class="asset-toggle-group">
+        <label class="asset-toggle-label">Select Asset</label>
+        <div class="asset-toggle">
+          <button class="asset-btn active" data-asset="shelbyusd" id="btn-shelbyusd" type="button">
+            <div class="asset-icon">$</div>
+            <div>ShelbyUSD</div>
+            <div class="asset-desc">For upload fees</div>
+          </button>
+          <button class="asset-btn" data-asset="apt" id="btn-apt" type="button">
+            <div class="asset-icon">A</div>
+            <div>APT</div>
+            <div class="asset-desc">For gas fees</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Wallet Address -->
+      <div class="input-group">
+        <label class="input-label" for="wallet-input">Wallet Address</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="wallet-input"
+            placeholder="0x..."
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button class="paste-btn" id="paste-btn" type="button">Paste</button>
+        </div>
+        <div class="input-hint" id="input-hint">Enter your Aptos wallet address</div>
+      </div>
+
+      <!-- Claim -->
+      <button class="claim-btn" id="claim-btn" disabled>
+        <div class="btn-content">
+          <div class="spinner"></div>
+          <span class="btn-text">🚰 Claim ShelbyUSD</span>
+          <span class="btn-loading-text">Requesting tokens...</span>
+        </div>
+      </button>
+
+      <!-- Result -->
+      <div class="result-area" id="result-area">
+        <div class="result-box" id="result-box"></div>
+      </div>
+    </main>
+
+    <!-- Network Info Chips -->
+    <div class="info-cards">
+      <div class="info-chip">
+        <div class="info-chip-label">Network</div>
+        <div class="info-chip-value">Shelbynet</div>
+      </div>
+      <div class="info-chip">
+        <div class="info-chip-label">Chain ID</div>
+        <div class="info-chip-value">110</div>
+      </div>
+      <div class="info-chip">
+        <div class="info-chip-label">Base Layer</div>
+        <div class="info-chip-value">Aptos</div>
+      </div>
+      <div class="info-chip">
+        <div class="info-chip-label">Status</div>
+        <div class="info-chip-value" style="color: var(--accent-green);">● Online</div>
+      </div>
+    </div>
+
+    <!-- Claim History -->
+    <section class="history-section" id="history-section">
+      <div class="history-header">
+        <div class="history-title">Recent Claims</div>
+        <button class="history-clear" id="history-clear">Clear All</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="history-empty">No claims yet. Request some tokens above!</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="https://shelby.xyz" target="_blank" class="footer-link">
+          🌐 Shelby.xyz
+        </a>
+        <a href="https://docs.shelby.xyz" target="_blank" class="footer-link">
+          📚 Docs
+        </a>
+        <a href="https://explorer.shelby.xyz/shelbynet" target="_blank" class="footer-link">
+          🔍 Explorer
+        </a>
+      </div>
+      <p class="footer-copy">Shelby Protocol — Decentralized Hot Storage on Aptos</p>
+    </footer>
+  </div>
+
+  <script>
+    // ===================== STATE =====================
+    const state = {
+      asset: 'shelbyusd',
+      address: '',
+      loading: false,
+    };
+
+    const FAUCET_BASE = 'https://faucet.shelbynet.shelby.xyz/fund';
+    const EXPLORER_BASE = 'https://explorer.shelby.xyz/shelbynet/account';
+    const HISTORY_KEY = 'shelby_faucet_history';
+
+    // ===================== DOM REFS =====================
+    const walletInput = document.getElementById('wallet-input');
+    const inputHint = document.getElementById('input-hint');
+    const claimBtn = document.getElementById('claim-btn');
+    const resultArea = document.getElementById('result-area');
+    const resultBox = document.getElementById('result-box');
+    const pasteBtn = document.getElementById('paste-btn');
+    const historyClear = document.getElementById('history-clear');
+    const historyList = document.getElementById('history-list');
+    const btnShelbyUsd = document.getElementById('btn-shelbyusd');
+    const btnApt = document.getElementById('btn-apt');
+
+    // ===================== VALIDATION =====================
+    function isValidAddress(addr) {
+      return /^0x[a-fA-F0-9]{1,64}$/.test(addr.trim());
+    }
+
+    function updateValidation() {
+      const val = walletInput.value.trim();
+      walletInput.classList.remove('error', 'valid');
+      inputHint.classList.remove('error', 'valid');
+
+      if (!val) {
+        inputHint.textContent = 'Enter your Aptos wallet address';
+        inputHint.className = 'input-hint';
+        claimBtn.disabled = true;
+      } else if (isValidAddress(val)) {
+        inputHint.textContent = '✓ Valid address';
+        inputHint.className = 'input-hint valid';
+        walletInput.classList.add('valid');
+        claimBtn.disabled = false;
+        state.address = val;
+      } else {
+        inputHint.textContent = 'Invalid address — should be 0x followed by hex characters';
+        inputHint.className = 'input-hint error';
+        walletInput.classList.add('error');
+        claimBtn.disabled = true;
+      }
+    }
+
+    walletInput.addEventListener('input', updateValidation);
+
+    // ===================== PASTE =====================
+    pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        walletInput.value = text;
+        updateValidation();
+        walletInput.focus();
+      } catch {
+        walletInput.focus();
+        walletInput.select();
+      }
+    });
+
+    // ===================== ASSET TOGGLE =====================
+    function setAsset(asset) {
+      state.asset = asset;
+      document.querySelectorAll('.asset-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.asset === asset);
+      });
+      const label = asset === 'shelbyusd' ? 'ShelbyUSD' : 'APT';
+      claimBtn.querySelector('.btn-text').textContent = `🚰 Claim ${label}`;
+    }
+
+    btnShelbyUsd.addEventListener('click', () => setAsset('shelbyusd'));
+    btnApt.addEventListener('click', () => setAsset('apt'));
+
+    // ===================== CLAIM =====================
+    claimBtn.addEventListener('click', async () => {
+      if (state.loading || !isValidAddress(walletInput.value)) return;
+
+      state.loading = true;
+      state.address = walletInput.value.trim();
+      claimBtn.disabled = true;
+      claimBtn.classList.add('loading');
+      resultArea.classList.remove('show');
+
+      try {
+        const url = `${FAUCET_BASE}?asset=${state.asset}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ address: state.address }),
+        });
+
+        const body = await response.text();
+
+        if (response.ok) {
+          showResult('success', state.asset, state.address, body);
+          addHistory(state.address, state.asset);
+          fireConfetti();
+        } else {
+          showResult('error', state.asset, state.address, body || `HTTP ${response.status}`);
+        }
+      } catch (e) {
+        showResult('error', state.asset, state.address, e.message || 'Network error');
+      } finally {
+        state.loading = false;
+        claimBtn.classList.remove('loading');
+        claimBtn.disabled = false;
+      }
+    });
+
+    function showResult(type, asset, address, message) {
+      const label = asset === 'shelbyusd' ? 'ShelbyUSD' : 'APT';
+      const explorerLink = `${EXPLORER_BASE}/${address}`;
+
+      if (type === 'success') {
+        resultBox.className = 'result-box success';
+        resultBox.innerHTML = `
+          <div class="result-title">✅ Tokens Sent!</div>
+          <div>${label} tokens have been sent to your wallet.</div>
+          <div style="margin-top:8px;">
+            <a href="${explorerLink}" target="_blank">View on Explorer →</a>
+          </div>
+        `;
+      } else {
+        resultBox.className = 'result-box error';
+        resultBox.innerHTML = `
+          <div class="result-title">⚠️ Request Failed</div>
+          <div>${message}</div>
+        `;
+      }
+      resultArea.classList.add('show');
+    }
+
+    // ===================== HISTORY =====================
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function saveHistory(history) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+
+    function addHistory(address, asset) {
+      const history = loadHistory();
+      history.unshift({ address, asset, time: Date.now() });
+      if (history.length > 10) history.pop();
+      saveHistory(history);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      if (history.length === 0) {
+        historyList.innerHTML = '<div class="history-empty">No claims yet. Request some tokens above!</div>';
+        return;
+      }
+      historyList.innerHTML = history.map(h => {
+        const short = h.address.slice(0, 8) + '...' + h.address.slice(-6);
+        const ago = timeAgo(h.time);
+        const assetClass = h.asset === 'shelbyusd' ? 'shelbyusd' : 'apt';
+        const assetLabel = h.asset === 'shelbyusd' ? 'ShelbyUSD' : 'APT';
+        return `
+          <div class="history-item">
+            <div class="history-item-left">
+              <div class="history-addr">${short}</div>
+              <div class="history-time">${ago}</div>
+            </div>
+            <span class="history-asset-tag ${assetClass}">${assetLabel}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function timeAgo(ts) {
+      const seconds = Math.floor((Date.now() - ts) / 1000);
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    historyClear.addEventListener('click', () => {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    });
+
+    renderHistory();
+
+    // ===================== CONFETTI =====================
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#34d399', '#60a5fa', '#fbbf24', '#f87171'];
+
+      for (let i = 0; i < 80; i++) {
+        particles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 15,
+          vy: Math.random() * -18 - 5,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 6 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 15,
+          gravity: 0.4,
+          opacity: 1,
+        });
+      }
+
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.vy += p.gravity;
+          p.y += p.vy;
+          p.rotation += p.rotationSpeed;
+          p.opacity = Math.max(0, p.opacity - 0.008);
+          if (p.opacity > 0) alive = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.globalAlpha = p.opacity;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+
+        frame++;
+        if (alive && frame < 120) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    // ===================== KEYBOARD SHORTCUT =====================
+    walletInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !claimBtn.disabled) {
+        claimBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
